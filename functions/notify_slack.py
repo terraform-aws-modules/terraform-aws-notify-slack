@@ -106,6 +106,8 @@ class AwsBackupJobState(Enum):
     """Maps AWS Backup State MessageAttribute to Slack attachment color"""
 
     COMPLETED = "good"
+    PARTIAL = "warning"
+    ABORTED = "danger"
     FAILED = "danger"
     EXPIRED = "danger"
 
@@ -545,7 +547,8 @@ def format_aws_backup(
 
     if message_attributes:
         state_attr = message_attributes.get("State")
-        if state_attr and state_attr.get("Value"):
+        # States of jobs still in progress (CREATED, PENDING, RUNNING...) have no color
+        if state_attr and state_attr.get("Value") in AwsBackupJobState.__members__:
             attachments["color"] = AwsBackupJobState[state_attr["Value"]].value
 
     title = message.split(".")[0]
