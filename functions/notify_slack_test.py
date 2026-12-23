@@ -120,6 +120,31 @@ def test_environment_variables_missing():
 
 
 @pytest.mark.parametrize(
+    "state,expected",
+    [
+        ("COMPLETED", "good"),
+        ("PARTIAL", "warning"),
+        ("ABORTED", "danger"),
+        ("FAILED", "danger"),
+        ("EXPIRED", "danger"),
+        ("CREATED", None),
+        ("RUNNING", None),
+    ],
+)
+def test_format_aws_backup_job_state(state, expected):
+    """
+    A job state without a color should still give a message
+    """
+    attachment = notify_slack.format_aws_backup(
+        message="An AWS Backup job changed. BackupJob ID : 1b2345b2",
+        message_attributes={"State": {"Type": "String", "Value": state}},
+    )
+
+    assert attachment.get("color") == expected
+    assert {"value": "`1b2345b2`", "short": False} in attachment["fields"]
+
+
+@pytest.mark.parametrize(
     "region,service,expected",
     [
         (
